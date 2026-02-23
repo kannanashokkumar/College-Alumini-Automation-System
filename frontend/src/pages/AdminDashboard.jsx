@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Users, Briefcase, Calendar } from 'lucide-react';
+import { Users, Calendar } from 'lucide-react';
 import AdminUserManagement from '../components/AdminUserManagement';
+import AdminEventManagement from '../components/AdminEventManagement';
 
 const AdminDashboard = () => {
     const [stats, setStats] = useState(null);
@@ -48,13 +49,12 @@ const AdminDashboard = () => {
                 <p>System monitoring and management console</p>
             </div>
 
-            <div className="tab-navigation flex gap-6 mb-10 border-b border-glass-border">
-                {['overview', 'users', 'jobs', 'mentorship'].map(tab => (
+            <div className="tab-navigation">
+                {['overview', 'users', 'events'].map(tab => (
                     <button
                         key={tab}
-                        className={`tab-btn pb-4 ${activeTab === tab ? 'active' : ''}`}
+                        className={`tab-btn ${activeTab === tab ? 'active' : ''}`}
                         onClick={() => setActiveTab(tab)}
-                        style={{ background: 'none', border: 'none', color: activeTab === tab ? 'var(--primary)' : 'var(--text-muted)', cursor: 'pointer', textTransform: 'capitalize', fontWeight: '600' }}
                     >
                         {tab}
                     </button>
@@ -62,35 +62,25 @@ const AdminDashboard = () => {
             </div>
 
             {activeTab === 'overview' && (
-                <>
+                <div className="admin-content">
                     <div className="stats-grid">
-                        <div className="glass-card stat-card">
-                            <Users className="stat-icon" color="var(--primary)" />
-                            <div className="stat-value">{stats?.alumni}</div>
+                        <div className="glass-card stat-card neon-border">
+                            <Users className="stat-icon" color="var(--primary)" size={40} style={{ marginBottom: '1.5rem' }} />
+                            <div className="stat-value">{stats?.alumni || '0'}</div>
                             <div className="stat-label">Total Alumni</div>
                         </div>
-                        <div className="glass-card stat-card">
-                            <Users className="stat-icon" color="var(--secondary)" />
-                            <div className="stat-value">{stats?.students}</div>
-                            <div className="stat-label">Total Students</div>
-                        </div>
-                        <div className="glass-card stat-card">
-                            <Briefcase className="stat-icon" color="var(--accent)" />
-                            <div className="stat-value">{stats?.jobs}</div>
-                            <div className="stat-label">Job Postings</div>
-                        </div>
-                        <div className="glass-card stat-card">
-                            <Calendar className="stat-icon" color="#10b981" />
-                            <div className="stat-value">{stats?.events}</div>
+                        <div className="glass-card stat-card neon-border">
+                            <Calendar className="stat-icon" color="#10b981" size={40} style={{ marginBottom: '1.5rem' }} />
+                            <div className="stat-value">{stats?.events || '0'}</div>
                             <div className="stat-label">Events Hosted</div>
                         </div>
                     </div>
 
                     <div className="dashboard-sections mt-10">
-                        <div className="glass-card announce-form text-left" style={{ maxWidth: '100%' }}>
+                        <div className="glass-card announce-form text-left" style={{ width: '100%' }}>
                             <h3>Create Global Announcement</h3>
                             <form onSubmit={handleCreateAnnouncement} className="mt-6">
-                                <div className="form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+                                <div className="form-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem' }}>
                                     <div className="form-group">
                                         <label>Title</label>
                                         <input
@@ -120,35 +110,20 @@ const AdminDashboard = () => {
                                         value={announcement.content}
                                         onChange={(e) => setAnnouncement({ ...announcement, content: e.target.value })}
                                         required
-                                        style={{ width: '100%', background: 'rgba(15,23,42,0.5)', border: '1px solid var(--glass-border)', color: 'white', padding: '1rem', borderRadius: '10px' }}
+                                        style={{ width: '100%', background: 'rgba(255,255,255,0.04)', border: '1px solid var(--glass-border)', color: 'white', padding: '1rem', borderRadius: '12px' }}
                                     />
                                 </div>
                                 <button type="submit" className="btn-primary" style={{ padding: '0.8rem 2.5rem' }}>Broadcast Announcement</button>
                             </form>
                         </div>
                     </div>
-                </>
-            )}
-
-            {activeTab === 'users' && <AdminUserManagement />}
-
-            {activeTab === 'jobs' && (
-                <div className="glass-card">
-                    <h3>Pending Job Approvals</h3>
-                    <p className="text-muted mt-2">Manage and verify job postings to ensure quality.</p>
-                    {/* Job approval list would go here */}
-                    <div className="mt-6">No pending jobs for review.</div>
                 </div>
             )}
 
-            {activeTab === 'mentorship' && (
-                <div className="glass-card">
-                    <h3>Mentorship Monitoring</h3>
-                    <p className="text-muted mt-2">View active mentor-student pairs and resolve disputes.</p>
-                    {/* Mentorship request monitoring logic */}
-                    <div className="mt-6">Tracking active community connections...</div>
-                </div>
-            )}
+            {activeTab === 'users' && <div className="admin-content"><AdminUserManagement /></div>}
+
+            {activeTab === 'events' && <div className="admin-content"><AdminEventManagement /></div>}
+
         </div>
     );
 };

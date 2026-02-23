@@ -40,7 +40,7 @@ exports.getAllAlumni = async (req, res) => {
         if (req.query.company) filter.company = { $regex: req.query.company, $options: 'i' };
         if (req.query.role) filter.role = { $regex: req.query.role, $options: 'i' };
 
-        const alumni = await AlumniDetails.find(filter).populate('user', 'name profilePhoto isApproved');
+        const alumni = await AlumniDetails.find(filter).populate('user', 'name profilePhoto isVerified');
 
         res.status(200).json({
             status: 'success',
@@ -54,7 +54,7 @@ exports.getAllAlumni = async (req, res) => {
 
 exports.approveAlumni = async (req, res) => {
     try {
-        const alumniUser = await User.findByIdAndUpdate(req.params.id, { isApproved: true }, {
+        const alumniUser = await User.findByIdAndUpdate(req.params.id, { isVerified: true }, {
             new: true,
             runValidators: true
         });

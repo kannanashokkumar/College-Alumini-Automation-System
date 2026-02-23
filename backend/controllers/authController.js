@@ -38,20 +38,12 @@ exports.register = async (req, res) => {
             name,
             email,
             password,
-            role: role || 'Student'
+            role: role || 'Alumni'
         });
 
-        // Create associated details
         if (newUser.role === 'Alumni') {
             const AlumniDetails = require('../models/AlumniDetails');
             await AlumniDetails.create({
-                user: newUser._id,
-                department: req.body.department,
-                graduationYear: req.body.graduationYear
-            });
-        } else if (newUser.role === 'Student') {
-            const StudentDetails = require('../models/StudentDetails');
-            await StudentDetails.create({
                 user: newUser._id,
                 department: req.body.department,
                 graduationYear: req.body.graduationYear
@@ -118,6 +110,21 @@ exports.updateMe = async (req, res) => {
             data: {
                 user: updatedUser
             }
+        });
+    } catch (err) {
+        res.status(400).json({ status: 'fail', message: err.message });
+    }
+};
+
+exports.getUser = async (req, res) => {
+    try {
+        const user = await User.findById(req.params.id);
+        if (!user) {
+            return res.status(404).json({ status: 'fail', message: 'User not found' });
+        }
+        res.status(200).json({
+            status: 'success',
+            data: { user }
         });
     } catch (err) {
         res.status(400).json({ status: 'fail', message: err.message });

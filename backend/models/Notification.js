@@ -8,7 +8,7 @@ const notificationSchema = new mongoose.Schema({
     },
     type: {
         type: String,
-        enum: ['MESSAGE', 'JOB', 'EVENT', 'MENTORSHIP'],
+        enum: ['MESSAGE', 'EVENT'],
         required: true
     },
     title: {

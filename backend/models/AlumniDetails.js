@@ -6,9 +6,6 @@ const alumniDetailsSchema = new mongoose.Schema({
         ref: 'User',
         required: [true, 'Alumni details must belong to a user']
     },
-    company: { type: String, trim: true },
-    role: { type: String, trim: true },
-    salaryRange: { type: String },
     higherStudies: [{
         institution: String,
         degree: String,

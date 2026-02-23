@@ -34,17 +34,18 @@ const NewsPage = () => {
         <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="news-page"
+            className="news-page-container"
+            style={{ maxWidth: '1000px', margin: '2rem auto' }}
         >
-            <div className="page-header" style={{ marginBottom: '4rem' }}>
+            <div className="page-header text-center" style={{ marginBottom: '4rem' }}>
                 <motion.h1
                     initial={{ y: -20 }}
                     animate={{ y: 0 }}
-                    style={{ fontSize: '3rem' }}
+                    style={{ fontSize: '3.5rem', fontWeight: 800 }}
                 >
-                    Campus News & Updates
+                    Campus Newsroom
                 </motion.h1>
-                <p className="text-muted">Stay informed about the latest happenings and student achievements</p>
+                <p className="text-muted" style={{ fontSize: '1.1rem' }}>Stay updated with the latest happenings and successes in our community</p>
             </div>
 
             <div className="news-grid mt-10" style={{ maxWidth: '900px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '2.5rem' }}>
@@ -55,53 +56,46 @@ const NewsPage = () => {
                         {announcements.map((item, idx) => (
                             <motion.div
                                 key={item._id}
-                                initial={{ opacity: 0, x: -30 }}
-                                animate={{ opacity: 1, x: 0 }}
+                                initial={{ opacity: 0, scale: 0.95 }}
+                                animate={{ opacity: 1, scale: 1 }}
                                 transition={{ delay: idx * 0.1 }}
-                                className="glass-card text-left flex gap-8 p-10"
-                                style={{ position: 'relative', overflow: 'hidden' }}
+                                className="glass-card neon-border text-left p-12"
+                                style={{ borderRadius: '24px' }}
                             >
-                                <div className="category-blob" style={{
-                                    position: 'absolute',
-                                    top: '-20px',
-                                    right: '-20px',
-                                    width: '100px',
-                                    height: '100px',
-                                    background: item.category === 'Success Story' ? 'var(--secondary)' : 'var(--primary)',
-                                    filter: 'blur(60px)',
-                                    opacity: 0.1
-                                }} />
-
-                                <div className="news-icon-wrapper" style={{
-                                    background: 'rgba(255,255,255,0.05)',
-                                    width: '70px',
-                                    height: '70px',
-                                    borderRadius: '20px',
-                                    display: 'flex',
-                                    justifyContent: 'center',
-                                    alignItems: 'center',
-                                    flexShrink: 0,
-                                    boxShadow: '0 8px 16px rgba(0,0,0,0.2)'
-                                }}>
-                                    {getIcon(item.category)}
-                                </div>
-                                <div className="news-content" style={{ flex: 1 }}>
-                                    <div className="flex items-center gap-3 mb-4">
-                                        <span className="text-sm font-bold uppercase tracking-wider" style={{ color: item.category === 'Success Story' ? 'var(--secondary)' : 'var(--accent)' }}>
+                                <div className="news-header flex items-center justify-between mb-8">
+                                    <div className="flex items-center gap-4">
+                                        <div className="category-tag" style={{
+                                            background: item.category === 'Success Story' ? 'rgba(56, 189, 248, 0.1)' : 'rgba(255, 255, 255, 0.05)',
+                                            padding: '0.4rem 1.2rem',
+                                            borderRadius: '100px',
+                                            fontSize: '0.75rem',
+                                            fontWeight: '700',
+                                            textTransform: 'uppercase',
+                                            letterSpacing: '0.1em',
+                                            color: item.category === 'Success Story' ? 'var(--primary)' : 'var(--text-muted)',
+                                            border: '1px solid rgba(255, 255, 255, 0.1)'
+                                        }}>
                                             {item.category}
-                                        </span>
-                                        <span className="text-xs text-muted flex items-center gap-1">
-                                            <Calendar size={12} /> {new Date(item.createdAt).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })}
-                                        </span>
-                                    </div>
-                                    <h3 style={{ fontSize: '1.6rem', marginBottom: '1rem', color: 'white' }}>{item.title}</h3>
-                                    <p className="text-muted" style={{ lineHeight: '1.8', fontSize: '1.05rem' }}>{item.content}</p>
-                                    <div className="mt-6 flex items-center gap-2 pt-6" style={{ borderTop: '1px solid var(--glass-border)' }}>
-                                        <div className="avatar-small" style={{ width: '24px', height: '24px', fontSize: '0.6rem' }}>
-                                            {item.postedBy?.name[0] || 'A'}
                                         </div>
-                                        <span className="text-xs text-muted">Posted by <b style={{ color: 'var(--text-main)' }}>{item.postedBy?.name || 'Admin'}</b></span>
+                                        <span className="text-xs text-muted flex items-center gap-2">
+                                            <Calendar size={14} /> {new Date(item.createdAt).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })}
+                                        </span>
                                     </div>
+                                    <div className="news-icon-small" style={{ opacity: 0.5 }}>
+                                        {getIcon(item.category)}
+                                    </div>
+                                </div>
+
+                                <div className="news-body">
+                                    <h3 style={{ fontSize: '2rem', marginBottom: '1.5rem', fontWeight: 800, lineHeight: 1.2 }}>{item.title}</h3>
+                                    <p className="text-muted" style={{ lineHeight: '1.8', fontSize: '1.1rem', marginBottom: '2rem' }}>{item.content}</p>
+                                </div>
+
+                                <div className="news-footer flex items-center gap-3 pt-8" style={{ borderTop: '1px solid var(--glass-border)' }}>
+                                    <div className="avatar-small" style={{ width: '32px', height: '32px', fontSize: '0.8rem' }}>
+                                        {item.postedBy?.name[0] || 'A'}
+                                    </div>
+                                    <span className="text-sm text-muted">A report by <b style={{ color: 'white' }}>{item.postedBy?.name || 'Vanguard Command'}</b></span>
                                 </div>
                             </motion.div>
                         ))}

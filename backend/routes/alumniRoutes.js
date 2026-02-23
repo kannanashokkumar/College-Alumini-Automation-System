@@ -14,7 +14,7 @@ router.patch('/updateProfile', restrictTo('Alumni'), upload.single('profilePhoto
 // Admin only
 router.patch('/approve/:id', restrictTo('Admin'), alumniController.approveAlumni);
 
-// General (Students/Alumni/Admin can view)
+// General (Alumni/Admin can view)
 router.get('/', alumniController.getAllAlumni);
 
 module.exports = router;

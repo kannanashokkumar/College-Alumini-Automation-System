@@ -7,7 +7,7 @@ exports.createEvent = async (req, res) => {
             createdBy: req.user.id
         });
 
-        // In a real system, we'd notify all students/alumni. 
+        // In a real system, we'd notify all alumni. 
         // For this demo, we'll just demonstrate the hook.
         const Notification = require('../models/Notification');
         await Notification.create({
@@ -60,6 +60,17 @@ exports.registerForEvent = async (req, res) => {
             status: 'success',
             message: 'Successfully registered for the event'
         });
+    } catch (err) {
+        res.status(400).json({ status: 'fail', message: err.message });
+    }
+};
+exports.deleteEvent = async (req, res) => {
+    try {
+        const event = await Event.findByIdAndDelete(req.params.id);
+        if (!event) {
+            return res.status(404).json({ status: 'fail', message: 'No event found with that ID' });
+        }
+        res.status(204).json({ status: 'success', data: null });
     } catch (err) {
         res.status(400).json({ status: 'fail', message: err.message });
     }

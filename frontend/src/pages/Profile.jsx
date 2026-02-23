@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { User, Briefcase, GraduationCap, Save, ShieldCheck } from 'lucide-react';
+import { User, GraduationCap, Save, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { motion } from 'framer-motion';
 
@@ -16,14 +16,11 @@ const Profile = () => {
 
     const fetchProfile = async () => {
         try {
-            const endpoint = user.role === 'Alumni' ? '/api/alumni' : '/api/students';
-            const res = await axios.get(`http://localhost:5000${endpoint}`, {
+            const res = await axios.get('http://localhost:5000/api/alumni', {
                 headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
             });
-            // Extract specific profile for current user
-            const data = user.role === 'Alumni'
-                ? res.data.data.alumni.find(a => a.user._id === user._id)
-                : res.data.data.details;
+            // Extract specific profile for current user from alumni list
+            const data = res.data.data.alumni.find(a => a.user._id === user._id);
 
             setProfileData(data || {});
         } catch (err) {
@@ -51,8 +48,7 @@ const Profile = () => {
     const handleUpdateDetails = async (e) => {
         e.preventDefault();
         try {
-            const endpoint = user.role === 'Alumni' ? '/api/alumni/updateProfile' : '/api/students/updateProfile';
-            await axios.patch(`http://localhost:5000${endpoint}`, profileData, {
+            await axios.patch('http://localhost:5000/api/alumni/updateProfile', profileData, {
                 headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
             });
             setSuccess(true);
@@ -66,11 +62,12 @@ const Profile = () => {
         <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="profile-page"
+            className="profile-container"
+            style={{ maxWidth: '1200px', margin: '2rem auto' }}
         >
-            <div className="page-header">
-                <h1>My Profile</h1>
-                <p>Manage your account and professional details</p>
+            <div className="page-header text-center mb-12">
+                <h1 style={{ fontSize: '3.5rem', fontWeight: 800 }}>Pioneer Profile</h1>
+                <p className="text-muted" style={{ fontSize: '1.1rem' }}>Digital identity and node settings</p>
             </div>
 
             <div className="profile-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '2rem', marginTop: '3rem' }}>
@@ -115,8 +112,7 @@ const Profile = () => {
                     className="glass-card details-card text-left"
                 >
                     <div className="card-header flex items-center gap-2 mb-6" style={{ borderBottom: '1px solid var(--glass-border)', paddingBottom: '1rem' }}>
-                        <Briefcase size={24} color="var(--primary)" />
-                        <h2 style={{ fontSize: '1.2rem' }}>{user.role === 'Alumni' ? 'Professional Details' : 'Academic Details'}</h2>
+                        <h2 style={{ fontSize: '1.2rem' }}>Academic Details</h2>
                     </div>
 
                     <form onSubmit={handleUpdateDetails}>
@@ -139,28 +135,6 @@ const Profile = () => {
                                     placeholder="2023"
                                 />
                             </div>
-                            {user.role === 'Alumni' && (
-                                <>
-                                    <div className="form-group">
-                                        <label>Company</label>
-                                        <input
-                                            type="text"
-                                            value={profileData?.company || ''}
-                                            onChange={(e) => setProfileData({ ...profileData, company: e.target.value })}
-                                            placeholder="Tech Solutions Inc"
-                                        />
-                                    </div>
-                                    <div className="form-group">
-                                        <label>Job Role</label>
-                                        <input
-                                            type="text"
-                                            value={profileData?.role || ''}
-                                            onChange={(e) => setProfileData({ ...profileData, role: e.target.value })}
-                                            placeholder="Senior Engineer"
-                                        />
-                                    </div>
-                                </>
-                            )}
                         </div>
 
                         {success && (

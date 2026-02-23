@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Briefcase, MapPin, DollarSign, Clock, Plus, Files } from 'lucide-react';
+import { Briefcase, MapPin, DollarSign, Clock, Plus, Files, Trash2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import JobPostingForm from '../components/JobPostingForm';
 
@@ -14,7 +14,7 @@ const JobPortal = () => {
 
     useEffect(() => {
         fetchJobs();
-        if (user?.role === 'Student') fetchMyApplications();
+        if (user) fetchMyApplications();
     }, []);
 
     const fetchJobs = async () => {
@@ -62,24 +62,36 @@ const JobPortal = () => {
         }
     };
 
+    const handleDelete = async (jobId) => {
+        if (!window.confirm('Are you sure you want to delete this job posting? This action cannot be undone.')) return;
+
+        try {
+            await axios.delete(`http://localhost:5000/api/jobs/${jobId}`, {
+                headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+            });
+            alert('Job deleted successfully');
+            fetchJobs();
+        } catch (err) {
+            alert(err.response?.data?.message || 'Deletion failed');
+        }
+    };
+
     const isApplied = (jobId) => myApplications.some(app => app.job._id === jobId);
 
     return (
-        <div className="job-portal">
-            <div className="page-header flex justify-between items-center">
+        <div className="job-portal-container" style={{ maxWidth: '1200px', margin: '2rem auto' }}>
+            <div className="page-header flex justify-between items-end mb-12">
                 <div>
-                    <h1>Career Opportunities</h1>
-                    <p>Explore jobs and internships posted by our alumni</p>
+                    <h1 style={{ fontSize: '3.5rem', fontWeight: 800 }}>Career Hub</h1>
+                    <p className="text-muted" style={{ fontSize: '1.1rem' }}>Explore opportunities posted by our elite alumni network</p>
                 </div>
-                <div className="flex gap-4">
-                    {user?.role === 'Student' && (
-                        <button
-                            className={`btn-secondary flex items-center gap-2 ${showApplications ? 'active' : ''}`}
-                            onClick={() => setShowApplications(!showApplications)}
-                        >
-                            <Files size={18} /> My Applications
-                        </button>
-                    )}
+                <div className="flex gap-4 pb-2">
+                    <button
+                        className={`btn-secondary flex items-center gap-2 ${showApplications ? 'active' : ''}`}
+                        onClick={() => setShowApplications(!showApplications)}
+                    >
+                        <Files size={18} /> My Applications
+                    </button>
                     {user?.role === 'Alumni' && (
                         <button className="btn-primary flex items-center gap-2" onClick={() => setShowPostForm(true)}>
                             <Plus size={18} /> Post Opportunity
@@ -88,7 +100,7 @@ const JobPortal = () => {
                 </div>
             </div>
 
-            {showApplications && user?.role === 'Student' ? (
+            {showApplications ? (
                 <div className="applications-section mt-8">
                     <h2>Your Reported Applications</h2>
                     <div className="alumni-grid mt-4">
@@ -116,24 +128,36 @@ const JobPortal = () => {
                     <button className="btn-secondary mt-6" onClick={() => setShowApplications(false)}>Back to Jobs</button>
                 </div>
             ) : (
-                <div className="job-grid">
+                <div className="job-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))', gap: '2rem' }}>
                     {loading ? (
                         <p>Loading jobs...</p>
                     ) : jobs.length > 0 ? (
                         jobs.map((job) => (
-                            <div key={job._id} className="glass-card job-card text-left">
+                            <div key={job._id} className="glass-card job-card text-left p-8">
                                 <div className="job-header flex justify-between">
                                     <div>
-                                        <h3>{job.title}</h3>
-                                        <p className="company-name" style={{ color: 'var(--secondary)', fontWeight: '600' }}>{job.company}</p>
+                                        <h3 style={{ fontSize: '1.25rem', marginBottom: '0.2rem' }}>{job.title}</h3>
+                                        <p className="company-name" style={{ color: 'var(--primary)', fontWeight: '600' }}>{job.company}</p>
                                     </div>
-                                    <span className="job-tag" style={{
-                                        background: 'rgba(255,255,255,0.05)',
-                                        padding: '0.2rem 0.6rem',
-                                        borderRadius: '6px',
-                                        fontSize: '0.75rem',
-                                        height: 'fit-content'
-                                    }}>{job.type}</span>
+                                    <div className="flex items-start gap-2">
+                                        <span className="job-tag" style={{
+                                            background: 'rgba(255,255,255,0.05)',
+                                            padding: '0.2rem 0.6rem',
+                                            borderRadius: '6px',
+                                            fontSize: '0.75rem',
+                                            height: 'fit-content'
+                                        }}>{job.type}</span>
+                                        {(user?.id === job.postedBy._id || user?.role === 'Admin') && (
+                                            <button
+                                                className="text-red-500 hover:text-red-400 p-1"
+                                                onClick={() => handleDelete(job._id)}
+                                                title="Delete Job"
+                                                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#ff4d4d' }}
+                                            >
+                                                <Trash2 size={16} />
+                                            </button>
+                                        )}
+                                    </div>
                                 </div>
                                 <div className="job-details mt-4 flex flex-wrap gap-4 text-muted text-sm">
                                     <div className="flex items-center gap-1"><MapPin size={14} /> {job.location}</div>
@@ -142,17 +166,13 @@ const JobPortal = () => {
                                 </div>
                                 <p className="job-desc mt-4 text-muted">{job.description.substring(0, 150)}...</p>
                                 <div className="card-actions mt-6">
-                                    {user?.role === 'Student' ? (
-                                        <button
-                                            className={`btn-primary w-full ${isApplied(job._id) ? 'btn-disabled' : ''}`}
-                                            onClick={() => handleApply(job._id)}
-                                            disabled={isApplied(job._id)}
-                                        >
-                                            {isApplied(job._id) ? 'Applied' : 'Apply Now'}
-                                        </button>
-                                    ) : (
-                                        <button className="btn-secondary w-full">View Details</button>
-                                    )}
+                                    <button
+                                        className={`btn-primary w-full ${isApplied(job._id) ? 'btn-disabled' : ''}`}
+                                        onClick={() => handleApply(job._id)}
+                                        disabled={isApplied(job._id)}
+                                    >
+                                        {isApplied(job._id) ? 'Applied' : 'Apply Now'}
+                                    </button>
                                 </div>
                             </div>
                         ))

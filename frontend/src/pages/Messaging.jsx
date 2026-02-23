@@ -1,3 +1,4 @@
+import { BrowserRouter as Router, Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Send, User as UserIcon } from 'lucide-react';
@@ -8,12 +9,39 @@ const Messaging = () => {
     const [activeChat, setActiveChat] = useState(null);
     const [messages, setMessages] = useState([]);
     const [newMessage, setNewMessage] = useState('');
+    const location = useLocation();
 
     useEffect(() => {
         fetchConversations();
         const interval = setInterval(fetchConversations, 10000); // Pool for conversations/unread counts
         return () => clearInterval(interval);
     }, []);
+
+    useEffect(() => {
+        if (location.state?.connectWith) {
+            // Find existing conversation or create a placeholder for the new contact
+            const existing = conversations.find(c => c._id === location.state.connectWith);
+            if (existing) {
+                setActiveChat(existing);
+            } else {
+                // If it's a new connection, we might need to fetch the user details to show in header
+                // For now, let's just use the ID and fetchMessages will handle the API part if needed
+                // Usually, we'd fetch the user's name too.
+                fetchUserDetails(location.state.connectWith);
+            }
+        }
+    }, [location.state, conversations]);
+
+    const fetchUserDetails = async (userId) => {
+        try {
+            const res = await axios.get(`http://localhost:5000/api/users/${userId}`, {
+                headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+            });
+            setActiveChat({ _id: userId, name: res.data.data.user.name });
+        } catch (err) {
+            console.error(err);
+        }
+    };
 
     useEffect(() => {
         if (activeChat) {
@@ -79,6 +107,7 @@ const Messaging = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="messaging-page glass-card"
+            style={{ maxWidth: '1200px', margin: '2rem auto' }}
         >
             <div className="chat-sidebar">
                 <div className="sidebar-header" style={{ paddingBottom: '1rem', borderBottom: '1px solid var(--glass-border)', marginBottom: '1rem' }}>
@@ -173,8 +202,16 @@ const Messaging = () => {
                         </form>
                     </>
                 ) : (
-                    <div className="no-chat" style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center', color: 'var(--text-muted)' }}>
-                        Select a conversation to start chatting
+                    <div className="no-chat" style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', color: 'var(--text-muted)', gap: '1rem' }}>
+                        <div style={{ fontSize: '1.2rem', fontWeight: '600' }}>Start a New Conversation</div>
+                        <p>Select a conversation from the sidebar or connect with new alumni.</p>
+                        <button
+                            className="btn-primary"
+                            onClick={() => window.location.href = '/alumni'}
+                            style={{ padding: '0.6rem 1.5rem', fontSize: '0.9rem' }}
+                        >
+                            Find Alumni to Chat
+                        </button>
                     </div>
                 )}
             </div>

@@ -13,5 +13,6 @@ router.patch('/resetPassword/:token', authController.resetPassword);
 router.use(protect);
 router.get('/me', authController.getMe);
 router.patch('/updateMe', authController.updateMe);
+router.get('/:id', authController.getUser);
 
 module.exports = router;

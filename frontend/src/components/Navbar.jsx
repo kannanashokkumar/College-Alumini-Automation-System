@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Home, Users, Briefcase, Calendar, MessageSquare, LogIn, LayoutDashboard, User as UserIcon, Newspaper, Bell, X, Check } from 'lucide-react';
+import { Home, Users, Calendar, MessageSquare, LogIn, LayoutDashboard, User as UserIcon, Newspaper, Bell, X, Check } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import axios from 'axios';
 
@@ -39,7 +39,6 @@ const Navbar = () => {
         { path: '/', label: 'Home', icon: Home },
         { path: '/news', label: 'News', icon: Newspaper },
         { path: '/alumni', label: 'Alumni', icon: Users },
-        { path: '/jobs', label: 'Jobs', icon: Briefcase },
         { path: '/events', label: 'Events', icon: Calendar },
     ];
 

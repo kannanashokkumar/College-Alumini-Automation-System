@@ -15,7 +15,7 @@ const Login = () => {
         e.preventDefault();
         setError('');
         try {
-            const res = await axios.post('http://localhost:5000/api/users/login', { email, password, adminKey });
+            const res = await axios.post('http://localhost:5000/api/users/login', { email, password });
             localStorage.setItem('token', res.data.token);
             localStorage.setItem('user', JSON.stringify(res.data.data.user));
             setUser(res.data.data.user);
@@ -52,15 +52,6 @@ const Login = () => {
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             required
-                        />
-                    </div>
-                    <div className="form-group">
-                        <label>Admin Secret Key (Admins Only)</label>
-                        <input
-                            type="password"
-                            placeholder="Enter key if admin..."
-                            value={adminKey}
-                            onChange={(e) => setAdminKey(e.target.value)}
                         />
                     </div>
                     <button type="submit" className="btn-primary auth-btn">Secure Login</button>

@@ -6,16 +6,16 @@ exports.applyToJob = async (req, res) => {
         const { job, resumeUrl } = req.body;
 
         // Check if already applied
-        const existing = await JobApplication.findOne({ job, student: req.user.id });
+        const existing = await JobApplication.findOne({ job, alumni: req.user.id });
         if (existing) {
             return res.status(400).json({ status: 'fail', message: 'Already applied for this job' });
         }
 
         let finalResumeUrl = resumeUrl;
         if (!finalResumeUrl) {
-            const StudentDetails = require('../models/StudentDetails');
-            const studentDetails = await StudentDetails.findOne({ user: req.user.id });
-            finalResumeUrl = studentDetails?.resume;
+            const AlumniDetails = require('../models/AlumniDetails');
+            const alumniDetails = await AlumniDetails.findOne({ user: req.user.id });
+            finalResumeUrl = alumniDetails?.resume;
         }
 
         if (!finalResumeUrl) {
@@ -24,7 +24,7 @@ exports.applyToJob = async (req, res) => {
 
         const application = await JobApplication.create({
             job,
-            student: req.user.id,
+            alumni: req.user.id,
             resumeUrl: finalResumeUrl
         });
 
@@ -39,7 +39,7 @@ exports.applyToJob = async (req, res) => {
 
 exports.getMyApplications = async (req, res) => {
     try {
-        const applications = await JobApplication.find({ student: req.user.id }).populate('job');
+        const applications = await JobApplication.find({ alumni: req.user.id }).populate('job');
 
         res.status(200).json({
             status: 'success',
@@ -55,7 +55,7 @@ exports.getApplicationsForJob = async (req, res) => {
     try {
         // Only the alumni who posted the job should see applications?
         // For simplicity, checking if job exists
-        const applications = await JobApplication.find({ job: req.params.jobId }).populate('student', 'name email');
+        const applications = await JobApplication.find({ job: req.params.jobId }).populate('alumni', 'name email');
 
         res.status(200).json({
             status: 'success',

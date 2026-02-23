@@ -22,19 +22,16 @@ const userSchema = new mongoose.Schema({
     },
     role: {
         type: String,
-        enum: ['Admin', 'Alumni', 'Student'],
-        default: 'Student'
+        enum: ['Admin', 'Alumni'],
+        default: 'Alumni'
     },
     profilePhoto: {
         type: String,
         default: 'default-profile.jpg'
     },
-    isApproved: {
+    isVerified: {
         type: Boolean,
-        default: function () {
-            // Students don't need approval, Alumni do.
-            return this.role === 'Student';
-        }
+        default: false
     },
     createdAt: {
         type: Date,
@@ -47,10 +44,9 @@ const userSchema = new mongoose.Schema({
 });
 
 // Hash password before saving
-userSchema.pre('save', async function (next) {
-    if (!this.isModified('password')) return next();
+userSchema.pre('save', async function () {
+    if (!this.isModified('password')) return;
     this.password = await bcrypt.hash(this.password, 12);
-    next();
 });
 
 // Method to check password

@@ -7,12 +7,14 @@ const router = express.Router();
 
 router.use(protect);
 
-router.post('/create', restrictTo('Alumni', 'Admin'), jobController.createJob);
+router.post('/create', restrictTo('Alumni'), jobController.createJob);
 router.get('/', jobController.getAllJobs);
 
 // Applications
-router.post('/apply', restrictTo('Student'), jobApplicationController.applyToJob);
-router.get('/my-applications', restrictTo('Student'), jobApplicationController.getMyApplications);
-router.get('/:jobId/applications', restrictTo('Alumni', 'Admin'), jobApplicationController.getApplicationsForJob);
+router.post('/apply', restrictTo('Alumni'), jobApplicationController.applyToJob);
+router.get('/my-applications', restrictTo('Alumni'), jobApplicationController.getMyApplications);
+router.get('/:jobId/applications', restrictTo('Alumni'), jobApplicationController.getApplicationsForJob);
+
+router.delete('/:id', restrictTo('Alumni'), jobController.deleteJob);
 
 module.exports = router;

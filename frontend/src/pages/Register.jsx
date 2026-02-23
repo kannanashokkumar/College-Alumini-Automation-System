@@ -8,7 +8,7 @@ const Register = () => {
         name: '',
         email: '',
         password: '',
-        role: 'Student',
+        role: 'Alumni',
         department: '',
         graduationYear: '',
         adminKey: ''
@@ -70,7 +70,6 @@ const Register = () => {
                         <div className="form-group">
                             <label>Role</label>
                             <select name="role" value={formData.role} onChange={handleChange}>
-                                <option value="Student">Student</option>
                                 <option value="Alumni">Alumni</option>
                                 <option value="Admin">Admin</option>
                             </select>

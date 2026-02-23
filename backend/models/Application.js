@@ -6,7 +6,7 @@ const applicationSchema = new mongoose.Schema({
         ref: 'Job',
         required: true
     },
-    student: {
+    alumni: {
         type: mongoose.Schema.ObjectId,
         ref: 'User',
         required: true

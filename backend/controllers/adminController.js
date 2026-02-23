@@ -1,25 +1,18 @@
-const User = require('../models/User');
-const AlumniDetails = require('../models/AlumniDetails');
-const StudentDetails = require('../models/StudentDetails');
-const Job = require('../models/Job');
-const Event = require('../models/Event');
 const Announcement = require('../models/Announcement');
+const User = require('../models/User');
+const Event = require('../models/Event');
 
 exports.getSystemStats = async (req, res) => {
     try {
         const alumniCount = await User.countDocuments({ role: 'Alumni' });
-        const studentCount = await User.countDocuments({ role: 'Student' });
         const eventCount = await Event.countDocuments();
-        const jobCount = await Job.countDocuments();
 
         res.status(200).json({
             status: 'success',
             data: {
                 stats: {
-                    alumni: alumniCount,
-                    students: studentCount,
-                    events: eventCount,
-                    jobs: jobCount
+                    alumni: alumniCount || 0,
+                    events: eventCount || 0
                 }
             }
         });
@@ -71,6 +64,15 @@ exports.approveAlumni = async (req, res) => {
     try {
         const user = await User.findByIdAndUpdate(req.params.id, { isVerified: true }, { new: true });
         res.status(200).json({ status: 'success', data: { user } });
+    } catch (err) {
+        res.status(400).json({ status: 'fail', message: err.message });
+    }
+};
+
+exports.getAllAlumni = async (req, res) => {
+    try {
+        const alumni = await User.find({ role: 'Alumni' }).sort('name');
+        res.status(200).json({ status: 'success', data: { alumni } });
     } catch (err) {
         res.status(400).json({ status: 'fail', message: err.message });
     }

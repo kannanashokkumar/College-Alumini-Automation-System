@@ -40,11 +40,11 @@ const Events = () => {
     };
 
     return (
-        <div className="events-page">
-            <div className="page-header flex justify-between">
+        <div className="events-page" style={{ paddingTop: '2rem' }}>
+            <div className="page-header flex justify-between items-end mb-12">
                 <div>
-                    <h1>Upcoming Events</h1>
-                    <p>Reunions, webinars, and workshops</p>
+                    <h1 style={{ fontSize: '3.5rem', fontWeight: 800 }}>Upcoming Events</h1>
+                    <p className="text-muted" style={{ fontSize: '1.1rem' }}>Reunions, webinars, and workshops</p>
                 </div>
                 {user?.role === 'Admin' && (
                     <button className="btn-primary flex items-center gap-2" onClick={() => setShowForm(true)}>
